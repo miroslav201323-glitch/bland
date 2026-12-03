@@ -1,0 +1,19 @@
+{
+  "name": "tables-roles-devpanel",
+  "version": "1.0.0",
+  "private": true,
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node server/server.js",
+    "seed:admin": "node scripts/create-user.js admin",
+    "seed:developer": "node scripts/create-user.js developer"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.3.0",
+    "cookie-parser": "^1.4.6",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0"
+  }
+}
