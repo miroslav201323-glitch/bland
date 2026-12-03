@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><title>Панель разработчика</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <h1>🛠 Разработчик</h1>
+      <a href="/dashboard.html">В обычный режим</a>
+      <button id="exitDev">Выйти из режима разработчика</button>
+      <button id="themeBtn">Сменить тему</button>
+      <div style="margin-top:auto">
+        <div class="muted" id="userInfo"></div>
+        <div id="devExpiry" class="muted"></div>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="card">
+        <h2>Состояние приложения</h2>
+        <div id="systemStatus" class="grid grid-3"></div>
+      </div>
+      <div class="card">
+        <h2>Последние изменения таблиц</h2>
+        <div class="toolbar">
+          <input id="fUser" placeholder="Пользователь">
+          <input id="fTable" placeholder="Таблица">
+          <select id="fAction">
+            <option value="">Все действия</option>
+            <option>table_created</option><option>table_renamed</option><option>table_deleted</option>
+            <option>row_created</option><option>row_deleted</option><option>cell_updated</option>
+            <option>column_added</option><option>column_removed</option><option>column_updated</option>
+          </select>
+          <input id="fQ" placeholder="Поиск по значениям">
+          <select id="fSort"><option value="desc">Сначала новые</option><option value="asc">Сначала старые</option></select>
+          <select id="fLimit"><option>10</option><option selected>25</option><option>50</option><option>100</option></select>
+          <button id="reloadAudit" class="primary">Обновить</button>
+        </div>
+        <div id="auditTable"></div>
+        <div class="pagination">
+          <button id="aPrev">←</button><span id="aInfo" class="muted"></span><button id="aNext">→</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>События безопасности</h2>
+        <div class="toolbar">
+          <input id="fType" placeholder="Тип события">
+          <select id="sLimit"><option>10</option><option selected>25</option><option>50</option><option>100</option></select>
+          <button id="reloadSec" class="primary">Обновить</button>
+        </div>
+        <div id="secTable"></div>
+        <div class="pagination">
+          <button id="sPrev">←</button><span id="sInfo" class="muted"></span><button id="sNext">→</button>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div class="modal-bg" id="detailModal">
+    <div class="modal" id="detailBody"></div>
+  </div>
+
+  <script src="/auth.js"></script>
+  <script src="/developer-panel.js"></script>
+</body>
+</html>
