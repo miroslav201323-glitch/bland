@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><title>Регистрация</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="card">
+      <h2>Регистрация</h2>
+      <form id="regForm" class="grid" style="gap:12px">
+        <input name="email" type="email" placeholder="Email" required maxlength="254">
+        <input name="username" placeholder="Логин" required minlength="3" maxlength="32">
+        <input name="password" type="password" placeholder="Пароль (8+ символов)" required minlength="8" maxlength="128">
+        <button class="primary" type="submit">Создать аккаунт</button>
+      </form>
+      <p class="muted">Новый пользователь получает роль <b>reader</b> (только чтение).</p>
+      <p class="muted">Уже есть аккаунт? <a href="/login.html">Войти</a></p>
+    </div>
+  </div>
+  <script src="/auth.js"></script>
+  <script>
+    document.getElementById('regForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      try {
+        await API.api('/api/auth/register', { method:'POST', body: {
+          email: fd.get('email'), username: fd.get('username'), password: fd.get('password')
+        }});
+        location.href = '/dashboard.html';
+      } catch (err) { API.toast(err.message, 'err'); }
+    });
+  </script>
+</body>
+</html>
