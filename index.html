@@ -56,13 +56,6 @@
   .msg.error { background: #ffe9e9; color: #b3261e; display: block; }
   .msg.ok { background: #e7f6ec; color: #1a7f37; display: block; }
 
-  .dev-link-wrap { margin-top: 22px; text-align: center; }
-  .dev-link {
-    background: none; border: none; color: #6b7280; font-size: 12px;
-    cursor: pointer; text-decoration: underline; padding: 4px 8px;
-  }
-  .dev-link:hover { color: #4f8ef7; }
-
   .icon-btn {
     background: transparent; border: none; cursor: pointer;
     font-size: 16px; padding: 4px 8px; color: #aaa; border-radius: 6px;
@@ -117,9 +110,13 @@
     background: #fff; border-radius: 12px; padding: 20px;
     box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-top: 20px;
   }
-  .panel h2 { font-size: 16px; margin-bottom: 14px; }
+  .panel-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 14px;
+  }
+  .panel-header h2 { font-size: 16px; margin: 0; }
   .panel h3 { font-size: 14px; margin: 20px 0 10px; color: #555; }
-  .panel h3:first-of-type { margin-top: 0; }
+  .panel h3:first-of-type { margin-top: 20px; }
   .user-row {
     display: flex; align-items: center; gap: 12px; padding: 10px 0;
     border-bottom: 1px solid #eef1f5; flex-wrap: wrap;
@@ -132,6 +129,29 @@
   }
   .warning-text { color: #b3261e; font-size: 13px; margin-bottom: 10px; }
   .empty { color: #888; font-size: 14px; padding: 10px 0; }
+  .hint { color: #888; font-size: 12px; margin-bottom: 10px; }
+
+  /* FLOATING DEV BUTTON */
+  #devToggleFab {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #4f8ef7;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(79,142,247,0.45);
+    font-size: 20px;
+    z-index: 9999;
+    transition: transform .15s, box-shadow .15s;
+  }
+  #devToggleFab:hover {
+    transform: scale(1.06);
+    box-shadow: 0 6px 20px rgba(79,142,247,0.6);
+  }
 
   @media (max-width: 600px) {
     .auth-card { padding: 24px; }
@@ -167,10 +187,9 @@
       <div class="field"><label>Подтверждение пароля</label><input id="regPass2" type="password" required autocomplete="new-password"></div>
       <button class="btn btn-primary" type="submit">Зарегистрироваться</button>
     </form>
-
-    <div class="dev-link-wrap">
-      <button class="dev-link" onclick="handleDevLogin()">⚙ Режим разработчика</button>
-    </div>
+    <p class="hint" style="margin-top:14px;text-align:center;">
+      Первый зарегистрированный пользователь получает права администратора.
+    </p>
   </div>
 </div>
 
@@ -180,7 +199,6 @@
     <div class="maintenance-icon">🛠</div>
     <h1 id="maintenanceTitle">Технические работы</h1>
     <p id="maintenanceMessage" class="maintenance-message"></p>
-    <button class="dev-link" onclick="handleDevLogin()">⚙ Войти как разработчик</button>
   </div>
 </div>
 
@@ -191,7 +209,6 @@
     <div class="user-info">
       <span id="currentUser"></span>
       <span id="currentRole" class="badge"></span>
-      <button id="btnDevHeader" class="icon-btn" onclick="handleDevLogin()" title="Режим разработчика">⚙</button>
       <button class="btn btn-ghost btn-sm" onclick="handleExit()">Выйти</button>
     </div>
   </header>
@@ -200,7 +217,6 @@
     <div class="toolbar">
       <button class="btn btn-success btn-sm" id="btnAddRow" onclick="addRow()">+ Строка</button>
       <button class="btn btn-success btn-sm" id="btnAddCol" onclick="addColumn()">+ Столбец</button>
-      <button class="btn btn-ghost btn-sm hidden" id="btnDev" onclick="toggleDevPanel()">⚙ Настройки разработчика</button>
       <div class="spacer"></div>
       <button class="btn btn-ghost btn-sm" id="btnUsers" onclick="toggleUsersPanel()">Пользователи</button>
     </div>
@@ -215,7 +231,10 @@
     </div>
 
     <div id="devPanel" class="panel hidden">
-      <h2>⚙ Настройки разработчика</h2>
+      <div class="panel-header">
+        <h2>⚙ Настройки разработчика</h2>
+        <button class="icon-btn" onclick="toggleDevPanel()" title="Скрыть панель">✕</button>
+      </div>
       <div id="devPanelMsg" class="msg"></div>
 
       <h3>Меню входа</h3>
@@ -242,6 +261,9 @@
       <button class="btn btn-danger btn-sm" onclick="resetAll()">Полный сброс</button>
     </div>
   </div>
+
+  <button id="devToggleFab" class="hidden" onclick="toggleDevPanel()"
+          title="Настройки разработчика">⚙</button>
 </div>
 
 <script>
@@ -253,7 +275,6 @@ const LS_KEYS = {
   table: 'tbl_table',
   session: 'tbl_session',
   config: 'tbl_config',
-  devSession: 'tbl_dev_session',
 };
 
 function loadJSON(key, fallback) {
@@ -282,6 +303,10 @@ function clearSessionStorage() {
 
 /* =========================================================
    STATE
+   ВАЖНО: devSession ВСЕГДА false при загрузке страницы.
+   Раньше он сохранялся в localStorage и после перезагрузки
+   включался сам по себе, из-за чего вы видели "developer"
+   вместо своего аккаунта.
    ========================================================= */
 const DEFAULT_CONFIG = {
   authTitle: 'Таблица с ролями',
@@ -298,7 +323,7 @@ let state = {
   table: loadJSON(LS_KEYS.table, null),
   session: loadSession(),
   config: loadJSON(LS_KEYS.config, null),
-  devSession: loadJSON(LS_KEYS.devSession, false),
+  devSession: false,   // <-- НЕ загружаем из storage никогда
 };
 
 /* =========================================================
@@ -319,7 +344,6 @@ function uid() {
    ========================================================= */
 async function initData() {
   if (!state.config) {
-    // Пароль разработчика по умолчанию: dev123
     state.config = { ...DEFAULT_CONFIG, devPassHash: await sha256('dev123') };
     saveJSON(LS_KEYS.config, state.config);
   }
@@ -374,7 +398,7 @@ async function handleRegister(e) {
   if (state.users.some(u => u.login.toLowerCase() === login.toLowerCase()))
     return showAuthMsg('Пользователь с таким логином уже существует');
 
-  // ПЕРВЫЙ пользователь становится админом
+  // Первый пользователь — админ, остальные — читатели
   const isFirst = state.users.length === 0;
   const user = {
     id: uid(),
@@ -385,7 +409,10 @@ async function handleRegister(e) {
   state.users.push(user);
   saveJSON(LS_KEYS.users, state.users);
 
-  // Авто-вход после регистрации
+  // Принудительно выходим из режима разработчика при регистрации
+  state.devSession = false;
+
+  // Авто-вход
   state.session = { userId: user.id };
   localStorage.setItem(LS_KEYS.session, JSON.stringify(state.session));
   sessionStorage.removeItem(LS_KEYS.session);
@@ -402,6 +429,9 @@ async function handleLogin(e) {
     u => u.login.toLowerCase() === login.toLowerCase() && u.passHash === passHash
   );
   if (!user) return showAuthMsg('Неверный логин или пароль');
+
+  // Принудительно выходим из режима разработчика при обычном входе
+  state.devSession = false;
 
   const remember = document.getElementById('rememberMe').checked;
   state.session = { userId: user.id };
@@ -425,7 +455,6 @@ async function handleDevLogin() {
     return;
   }
   state.devSession = true;
-  saveJSON(LS_KEYS.devSession, true);
   enterApp();
 }
 
@@ -433,7 +462,6 @@ function handleExit() {
   if (state.devSession) {
     // Выходим из режима разработчика, обычная сессия сохраняется
     state.devSession = false;
-    saveJSON(LS_KEYS.devSession, false);
     goToInitialScreen();
     return;
   }
@@ -470,11 +498,17 @@ function applyAuthConfig() {
    USERS / PERMISSIONS
    ========================================================= */
 function currentUser() {
+  // ВАЖНО: сначала проверяем реальную сессию, потом разработчика.
+  // Это гарантирует, что если вы зарегистрированы, вы видите себя,
+  // а не "developer".
+  if (state.session) {
+    const user = state.users.find(u => u.id === state.session.userId);
+    if (user) return user;
+  }
   if (state.devSession) {
     return { id: '__dev__', login: 'developer', role: 'admin', isDev: true };
   }
-  if (!state.session) return null;
-  return state.users.find(u => u.id === state.session.userId) || null;
+  return null;
 }
 function roleLabel(role) {
   return { admin: 'Админ', editor: 'Редактор', viewer: 'Читатель' }[role] || role;
@@ -497,8 +531,8 @@ function applyPermissions() {
   document.getElementById('btnAddRow').classList.toggle('hidden', !can('addRow'));
   document.getElementById('btnAddCol').classList.toggle('hidden', !can('addColumn'));
   document.getElementById('btnUsers').classList.toggle('hidden', !can('manageUsers'));
-  document.getElementById('btnDev').classList.toggle('hidden', !state.devSession);
-  document.getElementById('btnDevHeader').classList.toggle('hidden', state.devSession);
+  const fab = document.getElementById('devToggleFab');
+  if (fab) fab.classList.toggle('hidden', !state.devSession);
 }
 function goToInitialScreen() {
   if (state.devSession) { enterApp(); return; }
@@ -526,7 +560,6 @@ function enterApp() {
   }
   renderTable();
   applyPermissions();
-  if (user.isDev) renderDevPanel();
   if (can('manageUsers')) renderUsersPanel();
 }
 
@@ -733,10 +766,13 @@ function toggleDevPanel() {
   if (!state.devSession) return;
   const panel = document.getElementById('devPanel');
   panel.classList.toggle('hidden');
-  if (!panel.classList.contains('hidden')) {
+  const isOpen = !panel.classList.contains('hidden');
+  if (isOpen) {
     renderDevPanel();
     clearDevMsg();
   }
+  const fab = document.getElementById('devToggleFab');
+  if (fab) fab.textContent = isOpen ? '✕' : '⚙';
 }
 function renderDevPanel() {
   document.getElementById('cfgAuthTitle').value = state.config.authTitle || '';
@@ -801,6 +837,27 @@ function resetAll() {
   });
   location.reload();
 }
+
+/* =========================================================
+   СКРЫТЫЕ СПОСОБЫ ВХОДА В РЕЖИМ РАЗРАБОТЧИКА
+   ========================================================= */
+
+// 1) URL-параметр ?dev=1 — только если вы ещё не вошли как пользователь
+if (new URLSearchParams(location.search).get('dev') === '1' && !state.session) {
+  setTimeout(handleDevLogin, 300);
+}
+
+// 2) Ctrl + Shift + D
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'd') {
+    e.preventDefault();
+    if (state.devSession) toggleDevPanel();
+    else handleDevLogin();
+  }
+});
+
+// 3) Из консоли: devLogin()
+window.devLogin = handleDevLogin;
 
 /* =========================================================
    BOOT
