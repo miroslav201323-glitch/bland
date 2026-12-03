@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Таблицы с ролями и панелью разработчика</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --fg: #e5e7eb; --muted: #94a3b8;
+      --primary: #3b82f6; --ok: #16a34a; --warn: #f59e0b; --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(1200px 800px at 20% 0%, #1e293b 0%, #0f172a 60%);
+      color: var(--fg); display: flex; align-items: center; justify-content: center; padding: 24px;
+    }
+    .container { max-width: 720px; width: 100%; }
+    h1 { font-size: 28px; margin: 0 0 8px; line-height: 1.2; }
+    .sub { color: var(--muted); margin: 0 0 24px; font-size: 15px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 24px; margin-bottom: 16px;
+    }
+    .status { padding: 14px 16px; border-radius: 8px; background: #1e293b; color: var(--muted);
+              border: 1px solid var(--border); font-size: 14px; }
+    .status.ok { background: rgba(22,163,74,.15); color: #4ade80; border-color: rgba(22,163,74,.4); }
+    .status.warn { background: rgba(245,158,11,.15); color: #fbbf24; border-color: rgba(245,158,11,.4); }
+    .hidden { display: none; }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    a.btn {
+      display: inline-block; padding: 10px 18px; border-radius: 8px; text-decoration: none;
+      color: var(--fg); border: 1px solid var(--border); background: transparent;
+      font-size: 14px; transition: all .15s;
+    }
+    a.btn:hover { background: var(--border); }
+    a.btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    a.btn.primary:hover { background: #2563eb; }
+    h2 { font-size: 18px; margin: 0 0 12px; }
+    details { margin-top: 12px; }
+    summary { cursor: pointer; color: var(--primary); font-size: 14px; }
+    pre {
+      background: #0b1220; padding: 12px; border-radius: 8px; overflow-x: auto;
+      font-size: 12px; line-height: 1.5; color: #cbd5e1; border: 1px solid var(--border);
+    }
+    code { background: #0b1220; padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+    ul { margin: 8px 0; padding-left: 20px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .muted { color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>📊 Таблицы с ролями, правами и панелью разработчика</h1>
+      <p class="sub">Node.js · Express · SQLite · Vanilla JS · RBAC · CSRF · bcrypt</p>
+
+      <div id="status" class="status">Проверяю доступность сервера…</div>
+
+      <div id="appLinks" class="links hidden">
+        <a href="/login.html" class="btn primary">Войти</a>
+        <a href="/register.html" class="btn">Зарегистрироваться</a>
+      </div>
+    </div>
+
+    <div id="noBackend" class="card hidden">
+      <h2>⚠️ Бэкенд не подключён</h2>
+      <p class="muted">
+        Сайт открыт как статический хостинг (например, GitHub Pages).
+        GitHub Pages умеет отдавать только HTML/CSS/JS — он <b>не запускает Node.js, Express и SQLite</b>,
+        поэтому регистрация, вход и таблицы работать не будут: все запросы к <code>/api/*</code> уходят в никуда.
+      </p>
+      <p class="muted">
+        Чтобы приложение заработало, разверните его на платформе с поддержкой Node.js.
+        Ниже — команды для локального запуска и ссылки на бесплатные хостинги.
+      </p>
+
+      <details>
+        <summary>Локальный запуск (2 минуты)</summary>
+        <pre>git clone https://github.com/ВАШ_ЛОГИН/ВАШ_РЕПО.git
+cd ВАШ_РЕПО
+npm install
+cp .env.example .env
+node scripts/create-user.js admin admin@example.com admin SuperStrongPass123
+node scripts/create-user.js developer dev@example.com developer SuperStrongPass123
+npm start
+# открыть http://localhost:3000</pre>
+      </details>
+
+      <details>
+        <summary>Бесплатный деплой на Render.com</summary>
+        <ul>
+          <li>New → Web Service → подключить репозиторий</li>
+          <li>Build: <code>npm install</code>, Start: <code>node server/server.js</code></li>
+          <li>Env: <code>NODE_ENV=production</code>, <code>SESSION_SECRET=длинная-строка</code>, <code>DB_PATH=/var/data/app.db</code></li>
+          <li>Attach Volume → Mount path <code>/var/data</code></li>
+          <li>После первого деплоя в Shell: <code>node scripts/create-user.js admin admin@example.com admin SuperStrongPass123</code></li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>Railway / Fly.io / VPS</summary>
+        <ul>
+          <li><b>Railway</b>: New Project → Deploy from GitHub → Attach Volume <code>/data</code> → <code>DB_PATH=/data/app.db</code></li>
+          <li><b>Fly.io</b>: <code>fly launch</code> → <code>fly volumes create data --size 1</code> → <code>DB_PATH=/data/app.db</code></li>
+          <li><b>VPS</b>: Node.js + pm2 + nginx + certbot (HTTPS обязателен для cookie <code>Secure</code>)</li>
+        </ul>
+      </details>
+
+      <p class="muted" style="margin-top:16px">
+        Исходный код — в папках <code>/client</code> и <code>/server</code>.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    (async () => {
+      const statusEl = document.getElementById('status');
+      try {
+        // Пытаемся достучаться до бэкенда. Если это GitHub Pages — вернётся 404 или HTML.
+        const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+        const ct = res.headers.get('content-type') || '';
+        if (res.ok && ct.includes('application/json')) {
+          await res.json().catch(() => ({}));
+          statusEl.className = 'status ok';
+          statusEl.textContent = '✅ Сервер доступен — можно войти';
+          document.getElementById('appLinks').classList.remove('hidden');
+        } else {
+          throw new Error('no backend');
+        }
+      } catch {
+        statusEl.classList.add('hidden');
+        document.getElementById('noBackend').classList.remove('hidden');
+      }
+    })();
+  </script>
+</body>
+</html>
