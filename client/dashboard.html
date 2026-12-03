@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><title>Таблицы</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <h1>📊 Таблицы</h1>
+      <a href="/dashboard.html" class="active">Мои таблицы</a>
+      <button id="themeBtn">Сменить тему</button>
+      <button id="devBtn">Вход разработчика</button>
+      <button id="logoutBtn">Выйти</button>
+      <div style="margin-top:auto">
+        <div class="muted" id="userInfo"></div>
+        <div id="devStatus" style="margin-top:8px"></div>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="card">
+        <h2>Доступные таблицы</h2>
+        <div id="tableList" class="grid"></div>
+        <p id="emptyState" class="muted" style="display:none">Вам пока не выдано доступа ни к одной таблице. Обратитесь к администратору.</p>
+      </div>
+      <div class="card" id="adminCard" style="display:none">
+        <h2>Администрирование</h2>
+        <div class="row" style="margin-bottom:8px">
+          <button id="createTableBtn" class="primary">Создать таблицу</button>
+          <button id="permBtn">Разрешения</button>
+          <button id="usersBtn">Пользователи</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-bg" id="devModal">
+    <div class="modal">
+      <h2>Вход разработчика</h2>
+      <p class="muted">Требуется подтвердить пароль. Роль проверяется на сервере.</p>
+      <form id="devForm" class="grid" style="gap:12px;margin-top:12px">
+        <input id="devPassword" type="password" placeholder="Пароль" required minlength="8">
+        <div class="row">
+          <button type="button" id="devCancel">Отмена</button>
+          <button class="primary" type="submit">Войти в режим разработчика</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="genericModal">
+    <div class="modal" id="genericModalBody"></div>
+  </div>
+
+  <script src="/auth.js"></script>
+  <script src="/app.js"></script>
+  <script src="/table-editor.js"></script>
+</body>
+</html>
